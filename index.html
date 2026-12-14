@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Для Жени 💖</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@property --c1 { syntax: '<color>'; inherits: true; initial-value: #ffd6e8; }
+@property --c2 { syntax: '<color>'; inherits: true; initial-value: #d9c8ff; }
+@property --c3 { syntax: '<color>'; inherits: true; initial-value: #bfe3ff; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  --c1: #ffd6e8; --c2: #d9c8ff; --c3: #bfe3ff;
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #3a2a4d;
+  background: linear-gradient(160deg, var(--c1), var(--c2) 55%, var(--c3));
+  transition: --c1 .9s ease, --c2 .9s ease, --c3 .9s ease;
+}
+body[data-mood="tired"]  { --c1: #c9d7ff; --c2: #e1d4ff; --c3: #b6e6ee; }
+body[data-mood="sad"]    { --c1: #ffd3b8; --c2: #ffc2d9; --c3: #fde9a9; }
+body[data-mood="bored"]  { --c1: #b8f0d4; --c2: #c6e7ff; --c3: #f6f0b0; }
+body[data-mood="angry"]  { --c1: #ffb6b0; --c2: #ffcf9e; --c3: #f9b7e0; }
+
+.blob { position: fixed; border-radius: 50%; filter: blur(50px); opacity: .55; pointer-events: none; animation: drift 14s ease-in-out infinite alternate; }
+.b1 { width: 55vw; height: 55vw; background: #fff; top: -12vw; left: -15vw; }
+.b2 { width: 48vw; height: 48vw; background: #ffffffaa; bottom: -10vw; right: -12vw; animation-delay: -6s; }
+@keyframes drift { to { transform: translate(8vw, 6vh) scale(1.15); } }
+
+.screen {
+  position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 16px;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  max-width: 480px; margin: 0 auto; overflow-y: auto;
+  opacity: 0; visibility: hidden; transform: translateY(24px) scale(.98);
+  transition: opacity .5s ease, transform .5s ease, visibility 0s .5s;
+}
+.screen.active { opacity: 1; visibility: visible; transform: none; transition: opacity .5s ease, transform .5s ease; }
+
+h1 { font-size: clamp(26px, 8vw, 34px); line-height: 1.15; text-align: center; font-weight: 800; letter-spacing: -.02em; }
+.sub { text-align: center; opacity: .65; font-size: 15px; margin-top: -6px; }
+
+.glass {
+  background: rgba(255,255,255,.42);
+  -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 28px;
+  box-shadow: 0 10px 34px rgba(90,50,140,.14), inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+.moods { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mood {
+  font: inherit; font-size: 17px; font-weight: 700; color: inherit; cursor: pointer;
+  padding: 18px 10px; border-radius: 22px; border: 2px solid transparent;
+  background: rgba(255,255,255,.42); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  box-shadow: 0 6px 18px rgba(90,50,140,.1);
+  transition: transform .2s cubic-bezier(.3,1.6,.5,1), background .25s, border-color .25s;
+}
+.mood:active { transform: scale(.94); }
+.mood.sel { background: rgba(255,255,255,.85); border-color: #fff; transform: scale(1.04); box-shadow: 0 10px 26px rgba(90,50,140,.22); }
+
+.btn {
+  font: inherit; font-weight: 800; font-size: 18px; color: #fff; cursor: pointer; border: 0;
+  padding: 18px 22px; border-radius: 24px; width: 100%;
+  background: linear-gradient(135deg, #ff6fa5, #a86bff);
+  box-shadow: 0 10px 26px rgba(168,107,255,.45);
+  transition: transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s;
+}
+.btn:active { transform: scale(.96); }
+.btn.big { padding: 22px; font-size: 20px; }
+.btn.ghost { background: rgba(255,255,255,.55); color: #5a3a82; box-shadow: 0 6px 18px rgba(90,50,140,.14); }
+
+.card { padding: 22px 20px; text-align: center; min-height: 128px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.card .emoji { font-size: 40px; }
+.card .tag { font-size: 13px; font-weight: 700; opacity: .6; }
+.card .text { font-size: 19px; line-height: 1.4; font-weight: 600; }
+.card.pop { animation: pop .55s cubic-bezier(.3,1.5,.5,1); }
+@keyframes pop { from { opacity: 0; transform: scale(.85) translateY(14px); } to { opacity: 1; transform: none; } }
+
+#next { display: none; }
+#next.show { display: block; animation: pop .5s ease; }
+
+.question { padding: 34px 20px; text-align: center; }
+.question .emoji { font-size: 56px; display: block; animation: bob 2.4s ease-in-out infinite; }
+.question h1 { margin-top: 12px; }
+@keyframes bob { 50% { transform: translateY(-8px) rotate(-5deg); } }
+.answers { display: flex; flex-direction: column; gap: 12px; }
+#no { transition: left .28s cubic-bezier(.3,1.4,.5,1), top .28s cubic-bezier(.3,1.4,.5,1); }
+#no.fly { position: fixed; width: auto; z-index: 20; white-space: nowrap; padding: 14px 20px; font-size: 16px; }
+
+.finale .big-emoji { font-size: 64px; animation: bob 2s ease-in-out infinite; }
+.finale .text { font-size: 18px; }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; width: 100%; height: 100%; }
+
+@media (prefers-reduced-motion: reduce) { .blob, .question .emoji, .finale .big-emoji { animation: none; } }
+</style>
+</head>
+<body data-mood="">
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<!-- ЭТАП 1 -->
+<main class="screen active" id="s1">
+  <h1 id="title1"></h1>
+  <p class="sub">Выбери настроение — я подберу лекарство 💊</p>
+  <div class="moods" id="moods">
+    <button class="mood" data-mood="tired">Устала 😴</button>
+    <button class="mood" data-mood="sad">Грустно 🥺</button>
+    <button class="mood" data-mood="bored">Скучно 🥱</button>
+    <button class="mood" data-mood="angry">Всё бесит 😤</button>
+  </div>
+  <div class="glass card" id="card">
+    <div class="emoji">🎁</div>
+    <div class="text">Выбери настроение и нажми на кнопку ниже</div>
+  </div>
+  <button class="btn big" id="dose">Получить дозу заботы ✨</button>
+  <button class="btn ghost" id="next">Перейти к главному вопросу 👉</button>
+</main>
+
+<!-- ЭТАП 2 -->
+<main class="screen" id="s2">
+  <div class="glass question">
+    <span class="emoji">🌸</span>
+    <h1 id="q"></h1>
+  </div>
+  <div class="answers">
+    <button class="btn" id="yes">Да, конечно 💖</button>
+    <button class="btn ghost" id="no">Нет 🙄🖕</button>
+  </div>
+</main>
+
+<!-- ФИНАЛ -->
+<main class="screen finale" id="s3">
+  <div class="glass card" style="padding:30px 22px">
+    <div class="big-emoji">🥳</div>
+    <h1 id="fin"></h1>
+    <div class="text" id="finText"></div>
+  </div>
+  <button class="btn ghost" id="back">Вернуться к генератору заботы 🔄</button>
+</main>
+
+<canvas id="confetti"></canvas>
+
+<script>
+// ====== НАСТРОЙКИ ======
+const NAME = "Женя";      // полное имя в тексте
+const NICK = "Женька";    // ласковое обращение в заголовке
+
+const tg = window.Telegram && window.Telegram.WebApp;
+try { if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+const haptic = (kind = 'light') => {
+  try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(kind); } catch (e) {}
+};
+const notify = (t) => { try { if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(t); } catch (e) {} };
+
+$('title1').textContent = `Привет, ${NICK}! Как настроение?`;
+$('q').textContent = `${NAME}, мы же сходим погулять?`;
+$('fin').textContent = `Ура, ${NAME}! 🎉`;
+$('finText').textContent = `Ты — человек, с которым даже обычная прогулка превращается в маленькое приключение. Спасибо, что ты у меня есть, ${NAME}. Бери тёплую куртку и хорошее настроение — остальное за мной ☕💖`;
+
+// ====== ТЕКСТЫ ======
+const DATA = {
+  tired: { e: '😴', items: [
+    ['Разрешение', `Официальное разрешение ничего сегодня не делать. Выдано ${NAME}, подписано, печать — сердечком.`],
+    ['Купон', `Купон на вкусный кофе за мой счёт, ${NAME}. Срок действия — пока ты не выспишься.`],
+    ['Забота', `${NAME}, ты и в режиме «батарейка 3%» делаешь больше, чем многие на полном заряде. Выдыхай.`],
+    ['Купон', `Купон на один «я не отвечаю до вечера» без объяснения причин. Действует безлимитно.`],
+    ['Рецепт', `Рецепт от доктора Заботы: плед, чай, сериал и ноль чувства вины. Принимать до полного восстановления.`],
+    ['Факт', `Научный факт: отдыхать — это тоже продуктивно. ${NAME}, ты сегодня на ударной смене отдыха.`]
+  ]},
+  sad: { e: '🥺', items: [
+    ['Обнимашка', `Виртуальные объятия на 30 секунд. ${NAME}, держу крепко, отпускать не собираюсь.`],
+    ['Напоминание', `${NAME}, ты — один из самых классных людей, которых я знаю. Грусть пройдёт, а это останется.`],
+    ['Купон', `Купон на выслушивание любых жалоб. Без советов, только «да, это ужасно, ты права».`],
+    ['Купон', `Купон на десерт на твой выбор. Ограничение одно: десерт должен быть большим.`],
+    ['Факт', `Даже у самых тёплых людей бывают пасмурные дни. Это не про слабость, ${NAME}, это про человека.`],
+    ['Прогноз', `Ближайший прогноз: тучи рассеиваются, ожидается ясное настроение. Источник — я, и я никогда не ошибаюсь.`]
+  ]},
+  bored: { e: '🥱', items: [
+    ['Квест', `${NAME}, срочное задание: напиши мне самое странное слово, которое придёт в голову. Я отвечу тем же.`],
+    ['Купон', `Купон на спонтанную прогулку без маршрута и без плана. Идём туда, куда глаза глядят.`],
+    ['Идея', `Включи любимую песню на полную и станцуй, как будто тебя никто не видит. Я никому не расскажу. Наверное.`],
+    ['Купон', `Купон на мороженое в любую погоду. Да, даже в метель. Особенно в метель.`],
+    ['Челлендж', `Найди сегодня три вещи красного цвета и сфотографируй. Победителю — звание «Самая зоркая».`],
+    ['Факт', `Скука — это просто твоя жизнь, которая ждёт, пока ты придумаешь что-нибудь весёлое. ${NAME}, действуй.`]
+  ]},
+  angry: { e: '😤', items: [
+    ['Разрешение', `Официальное разрешение побухтеть ровно пять минут. ${NAME}, таймер пошёл, я слушаю.`],
+    ['Купон', `Купон на «кто тебя обидел, я с ним поговорю». Действует по первому требованию.`],
+    ['Совет', `Глубокий вдох, медленный выдох. Ещё раз. А теперь можно закатить глаза, ${NAME}, тебе всё можно.`],
+    ['Факт', `Тебя бесит не «всё», а пара мелочей, которые собрались в банду. Я разгоню эту банду, ${NAME}.`],
+    ['Купон', `Купон на крик в подушку (подушка предоставляется) или на шоколадку, на выбор.`],
+    ['Забота', `Знаешь, что в тебе самое классное? Ты злишься по делу и всё равно остаёшься доброй. Горжусь тобой.`]
+  ]}
+};
+
+// ====== ЭТАП 1 ======
+let mood = null;
+const lastIdx = {};
+document.querySelectorAll('.mood').forEach((b) => {
+  b.addEventListener('click', () => {
+    haptic('light');
+    mood = b.dataset.mood;
+    document.querySelectorAll('.mood').forEach((x) => x.classList.remove('sel'));
+    b.classList.add('sel');
+  });
+});
+
+$('dose').addEventListener('click', () => {
+  haptic('light');
+  const card = $('card');
+  if (!mood) {
+    card.innerHTML = `<div class="emoji">👆</div><div class="text">Сначала выбери настроение, ${NAME} 😉</div>`;
+    card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+    notify('warning');
+    return;
+  }
+  document.body.dataset.mood = mood;
+  const list = DATA[mood].items;
+  let i;
+  do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === lastIdx[mood]);
+  lastIdx[mood] = i;
+  const [tag, text] = list[i];
+  card.innerHTML = `<div class="emoji">${DATA[mood].e}</div><div class="tag">${tag}</div><div class="text">${text}</div>`;
+  card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+  $('next').classList.add('show');
+  notify('success');
+});
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+}
+$('next').addEventListener('click', () => { haptic('light'); show('s2'); });
+
+// ====== ЭТАП 2: убегающая кнопка ======
+const no = $('no');
+const excuses = ['Не туда жмёшь!', 'Ошибка 404', 'Кнопка сломалась', 'Подумай ещё раз', 'Недоступно', 'Промахнулась 😏', 'Тут тебе не там'];
+let ex = 0;
+function dodge(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  haptic('light');
+  no.textContent = excuses[ex++ % excuses.length];
+  no.classList.add('fly');
+  const w = no.offsetWidth, h = no.offsetHeight, m = 12;
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const x = m + Math.random() * Math.max(0, vw - w - m * 2);
+  const y = m + Math.random() * Math.max(0, vh - h - m * 2);
+  no.style.left = x + 'px';
+  no.style.top = y + 'px';
+}
+['pointerenter', 'pointerdown', 'click'].forEach((ev) => no.addEventListener(ev, dodge));
+no.addEventListener('touchstart', dodge, { passive: false });
+
+// ====== Конфетти ======
+const cv = $('confetti'), ctx = cv.getContext('2d');
+let parts = [], raf = null;
+function sizeCanvas() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', sizeCanvas); sizeCanvas();
+function burst() {
+  const colors = ['#ff6fa5', '#a86bff', '#ffd166', '#5ad1c4', '#6fb7ff', '#ff9f6b'];
+  const d = devicePixelRatio;
+  for (let i = 0; i < 160; i++) {
+    const fromLeft = i % 2 === 0;
+    parts.push({
+      x: (fromLeft ? 0 : cv.width), y: cv.height * 0.75,
+      vx: (fromLeft ? 1 : -1) * (4 + Math.random() * 9) * d,
+      vy: -(10 + Math.random() * 14) * d,
+      s: (6 + Math.random() * 7) * d, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4,
+      c: colors[i % colors.length], round: Math.random() < .3
+    });
+  }
+  if (!raf) loop();
+}
+function loop() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach((p) => {
+    p.vy += 0.35 * devicePixelRatio; p.vx *= 0.992; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+    if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.s / 2, 0, 6.28); ctx.fill(); }
+    else ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .6);
+    ctx.restore();
+  });
+  parts = parts.filter((p) => p.y < cv.height + 40);
+  if (parts.length) raf = requestAnimationFrame(loop);
+  else { raf = null; ctx.clearRect(0, 0, cv.width, cv.height); }
+}
+
+$('yes').addEventListener('click', () => {
+  haptic('medium'); notify('success');
+  no.classList.remove('fly'); no.style.left = no.style.top = ''; no.textContent = 'Нет 🙄🖕';
+  show('s3');
+  burst(); setTimeout(burst, 450); setTimeout(burst, 900);
+});
+
+$('back').addEventListener('click', () => {
+  haptic('light');
+  show('s1');
+});
+</script>
+</body>
+</html>
